@@ -129,7 +129,7 @@ the Web Audio API. Built by me, for fun. 🌀
 ## 🎵 Music credits
 
 Background music by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)):
-- *Carefree* (menus) and *Bossa Antigua* (battle)
+- *Ryno's Theme* (menus) · *Crossing the Chasm* (garage/arena) · *Volatile Reaction* (battle)
 - Licensed under **Creative Commons: By Attribution 4.0** — http://creativecommons.org/licenses/by/4.0/
 
 *Inspired by Beyblade. Not affiliated with or endorsed by any spinning-top brand.*

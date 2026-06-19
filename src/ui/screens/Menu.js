@@ -22,7 +22,7 @@ export function mount(root, ctx) {
           el('li', { html: '<b>對戰</b>：看 3D 陀螺旋轉碰撞，右側即時戰鬥 LOG 解釋每一次傷害。' }),
           el('li', { html: '<b>相剋</b>：速→軌→重→速（剋者傷害 ×1.13）。<b>相生</b>：同陀螺成對堆高有加成。' }),
         ]),
-        el('p', { class: 'help-credit', html: '音樂：Kevin MacLeod (incompetech.com) — 「Carefree」、「Bossa Antigua」，授權 CC BY 4.0' }),
+        el('p', { class: 'help-credit', html: '音樂：Kevin MacLeod (incompetech.com) — 「Ryno&#39;s Theme」、「Crossing the Chasm」、「Volatile Reaction」，授權 CC BY 4.0' }),
         el('button', { class: 'btn btn-primary', text: '知道了', on: { click: toggleHelp } }),
       ]),
     ]);

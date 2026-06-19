@@ -198,9 +198,11 @@ class AudioManager {
   }
 
   // ---- BGM (streamed CC-BY tracks, looped, with crossfade) -----------------
-  // Comfortable real music (Kevin MacLeod, CC-BY 4.0) instead of synthesis.
+  // High-energy real music (Kevin MacLeod, CC-BY 4.0) to match the arena combat.
   _trackFile(mood) {
-    return mood === 'battle' ? 'bossa.mp3' : 'carefree.mp3'; // menu/prebattle/result -> carefree
+    if (mood === 'battle') return 'battle.mp3'; // launch/intro/battle -> Volatile Reaction
+    if (mood === 'prebattle') return 'prebattle.mp3'; // garage/arena -> Crossing the Chasm
+    return 'menu.mp3'; // menu/result -> Rynos Theme
   }
 
   _getTrack(file) {
