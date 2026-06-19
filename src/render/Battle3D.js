@@ -65,6 +65,7 @@ export class Battle3D {
 
     // Player / opponent identification markers (ground ring + floating label),
     // in fixed colours independent of faction so "which top is mine" is obvious.
+    const labels = opts.labels || ['我方', '對手'];
     this.markers = this.tops.map((t, i) => {
       const isPlayer = i === 0;
       const color = isPlayer ? 0x37e6a0 : 0xff5560;
@@ -75,7 +76,7 @@ export class Battle3D {
       ring.rotation.x = -Math.PI / 2;
       ring.renderOrder = 2;
       this.stage.root.add(ring);
-      const label = this._makeLabel(isPlayer ? '我方' : '對手', color);
+      const label = this._makeLabel(labels[i] || (isPlayer ? '我方' : '對手'), color);
       this.stage.root.add(label);
       return { ring, label, color, isPlayer };
     });

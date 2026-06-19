@@ -10,6 +10,7 @@ export class GameState {
     this.arenaId = 'standard';
     this.launchResult = null; // set by Launch screen
     this.opponent = null; // { name, ids, launchResult }
+    this.friendBattle = null; // { inviterName, inviterBuild } when arrived via a challenge link
     this.result = null; // BattleSim result
     this.score = { player: 0, ai: 0 };
     this.battleSpeed = 1;

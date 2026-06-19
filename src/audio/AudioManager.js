@@ -181,6 +181,13 @@ class AudioManager {
     src.stop(t0 + 1.7);
   }
 
+  challenge() {
+    this.resume();
+    // rising power chord + a clash for the duel-invite hype
+    [392, 523, 659, 784].forEach((f, i) => this._tone({ type: 'sawtooth', freq: f, dur: 0.5, gain: 0.16, when: i * 0.08 }));
+    setTimeout(() => this.clash(1), 380);
+  }
+
   victory() {
     this.resume();
     [523, 659, 784, 1047].forEach((f, i) => this._tone({ type: 'triangle', freq: f, dur: 0.32, gain: 0.22, when: i * 0.12 }));

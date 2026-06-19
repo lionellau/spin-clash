@@ -163,9 +163,18 @@ export function mount(root, ctx) {
   }
 
   function goBattle() {
-    const rng = new RNG(game.nextSeed());
-    const ai = pickAIBuild(rng);
-    game.opponent = { name: ai.name, ids: [...ai.ids], launchResult: null };
+    if (game.friendBattle) {
+      // friend-battle: face the inviter's shared top
+      game.opponent = {
+        name: game.friendBattle.inviterName,
+        ids: [...game.friendBattle.inviterBuild],
+        launchResult: null,
+      };
+    } else {
+      const rng = new RNG(game.nextSeed());
+      const ai = pickAIBuild(rng);
+      game.opponent = { name: ai.name, ids: [...ai.ids], launchResult: null };
+    }
     ctx.go('arena');
   }
 

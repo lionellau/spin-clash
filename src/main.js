@@ -10,6 +10,8 @@ import * as Launch from './ui/screens/Launch.js';
 import * as Intro2D from './ui/screens/Intro2D.js';
 import * as Battle from './ui/screens/Battle.js';
 import * as Result from './ui/screens/Result.js';
+import * as ChallengeIntro from './ui/screens/ChallengeIntro.js';
+import { decodeChallenge } from './ui/friendlink.js';
 
 const sceneContainer = document.getElementById('scene-container');
 const uiRoot = document.getElementById('ui-root');
@@ -19,6 +21,7 @@ stage.start();
 
 const SCREENS = {
   menu: Menu,
+  challenge: ChallengeIntro,
   garage: Garage,
   arena: ArenaSelect,
   launch: Launch,
@@ -34,6 +37,7 @@ const ctx = { game, stage, battle: null, go };
 // from launch onward, anthem on menu/result.
 const BGM_BY_SCREEN = {
   menu: 'menu',
+  challenge: 'battle',
   garage: 'prebattle',
   arena: 'prebattle',
   launch: 'battle',
@@ -86,7 +90,15 @@ const muteBtn = el('button', {
 });
 document.body.appendChild(muteBtn);
 
-go('menu');
+// If opened via a friend-battle link (?mode=battle), enter the challenge flow.
+const challenge = decodeChallenge(location.search);
+if (challenge) {
+  game.friendBattle = challenge;
+  history.replaceState({}, '', location.origin + location.pathname); // clean URL
+  go('challenge');
+} else {
+  go('menu');
+}
 
 // expose for quick debugging in the console
 window.__spinclash = { game, stage, go, ctx, audio };

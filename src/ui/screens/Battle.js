@@ -103,6 +103,7 @@ export function mount(root, ctx) {
     sim,
     factions: [playerFaction, oppFaction],
     slotFactions: [slotFactionsFor(game.playerBuild), slotFactionsFor(game.opponent.ids)],
+    labels: ['我方', game.friendBattle ? game.opponent.name : '對手'],
     arena,
     onState: (fracs, time) => {
       pFill.style.width = `${Math.max(0, fracs[0]) * 100}%`;
