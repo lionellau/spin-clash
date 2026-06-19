@@ -56,10 +56,13 @@ export class ThreeStage {
     this.gl = false;
     this.renderer = null;
     this.composer = null;
+    // Cap resolution harder on phones (fewer fragments = smoother on mobile GPUs).
+    const coarse = window.matchMedia && window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+    this.pixelCap = coarse ? 1.5 : 2;
 
     try {
       this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.pixelCap));
       this.renderer.setSize(w, h);
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -102,7 +105,7 @@ export class ThreeStage {
 
       // Post-processing: bloom for emissive accents + sparks.
       this.composer = new EffectComposer(this.renderer);
-      this.composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      this.composer.setPixelRatio(Math.min(window.devicePixelRatio, this.pixelCap));
       this.composer.setSize(w, h);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
       this.bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.42, 0.5, 0.82);
@@ -118,6 +121,23 @@ export class ThreeStage {
 
     this._onResize = () => this.resize();
     window.addEventListener('resize', this._onResize);
+    this.resize(); // apply portrait/landscape framing immediately
+  }
+
+  // Keep horizontal field-of-view roughly constant so the wide arena still fits
+  // in a tall portrait phone instead of being cropped on the sides.
+  _applyAspect(w, h) {
+    const aspect = w / h;
+    this.camera.aspect = aspect;
+    const baseFov = 50;
+    const baseAspect = 1.6;
+    if (aspect < baseAspect) {
+      const hFov = 2 * Math.atan(Math.tan((baseFov * Math.PI) / 360) * baseAspect);
+      this.camera.fov = Math.min(98, (2 * Math.atan(Math.tan(hFov / 2) / aspect) * 180) / Math.PI);
+    } else {
+      this.camera.fov = baseFov;
+    }
+    this.camera.updateProjectionMatrix();
   }
 
   _showGlBanner() {
@@ -173,8 +193,7 @@ export class ThreeStage {
   resize() {
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    this._applyAspect(w, h);
     if (!this.gl) return;
     this.renderer.setSize(w, h);
     this.composer.setSize(w, h);

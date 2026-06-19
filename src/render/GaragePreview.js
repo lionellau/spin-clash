@@ -10,6 +10,9 @@ export class GaragePreview {
     this.stage = stage;
     this.top = null;
     this._angle = 0;
+    // On phones the build sheet covers the lower screen, so frame the top higher.
+    this.mobile = window.matchMedia && window.matchMedia('(max-width: 820px)').matches;
+    this._lookY = this.mobile ? -2.6 : 0.1;
 
     stage.clearContent();
 
@@ -32,8 +35,8 @@ export class GaragePreview {
     this.ring = ring;
     stage.root.add(this.pedestal);
 
-    stage.camera.position.set(0, 1.8, 5.4);
-    stage.camera.lookAt(0, 0.35, 0);
+    stage.camera.position.set(0, this.mobile ? 1.2 : 1.8, this.mobile ? 6.2 : 5.4);
+    stage.camera.lookAt(0, this._lookY, 0);
 
     stage.setOnFrame((dt, elapsed) => this._frame(dt, elapsed));
   }
@@ -62,8 +65,8 @@ export class GaragePreview {
       this.top.group.position.x = 0;
     }
     // gently bob the camera
-    this.stage.camera.position.x = Math.sin(this._angle * 0.5) * 1.2;
-    this.stage.camera.lookAt(0, 0.1, 0);
+    this.stage.camera.position.x = Math.sin(this._angle * 0.5) * (this.mobile ? 0.5 : 1.2);
+    this.stage.camera.lookAt(0, this._lookY, 0);
   }
 
   dispose() {

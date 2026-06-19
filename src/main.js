@@ -51,6 +51,7 @@ function go(name) {
   uiRoot.innerHTML = '';
   current = SCREENS[name].mount(uiRoot, ctx);
   uiRoot.dataset.screen = name;
+  document.body.dataset.screen = name; // for orientation-hint CSS targeting
   audio.playBgm(BGM_BY_SCREEN[name] || 'menu');
 }
 
