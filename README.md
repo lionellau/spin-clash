@@ -113,7 +113,13 @@ Build a static bundle: `npm run build` → `dist/` (deploys anywhere).
 
 Pure **Three.js (WebGL2)** + vanilla JS + Vite — no game engine. The tops, arenas, crowd, and
 all the VFX are **procedural** (generated in code), and the battle runs on a deterministic
-60Hz physics sim that's decoupled from rendering. **All audio is synthesized** with the Web
-Audio API, so there are zero licensing worries. Built by me, for fun. 🌀
+60Hz physics sim that's decoupled from rendering. All **sound effects are synthesized** with
+the Web Audio API. Built by me, for fun. 🌀
+
+## 🎵 Music credits
+
+Background music by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)):
+- *Carefree* (menus) and *Bossa Antigua* (battle)
+- Licensed under **Creative Commons: By Attribution 4.0** — http://creativecommons.org/licenses/by/4.0/
 
 *Inspired by Beyblade. Not affiliated with or endorsed by any spinning-top brand.*

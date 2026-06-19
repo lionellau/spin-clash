@@ -2,43 +2,6 @@
 // code — no sample files — so there are ZERO copyright concerns. Real CC0
 // tracks can be layered in later via loadTrack(); see README audio notes.
 
-// BGM moods. Each is a 4-bar chord progression (MIDI) + tempo + pad level.
-//   menu      — anthemic, mid-energy title theme
-//   prebattle — dark, tense "calm before the storm" (drone + heartbeat + ticking)
-//   battle    — driving combat
-const MOODS = {
-  menu: {
-    tempo: 108,
-    padGain: 0.05,
-    prog: [
-      { root: 33, notes: [45, 48, 52] }, // Am
-      { root: 29, notes: [41, 45, 48] }, // F
-      { root: 36, notes: [48, 52, 55] }, // C
-      { root: 31, notes: [43, 47, 50] }, // G
-    ],
-  },
-  prebattle: {
-    tempo: 82,
-    padGain: 0.085,
-    prog: [
-      { root: 33, notes: [45, 48, 52] }, // Am
-      { root: 33, notes: [45, 48, 52] }, // Am
-      { root: 38, notes: [50, 53, 57] }, // Dm
-      { root: 28, notes: [52, 56, 59] }, // E (E G# B) — leading tension
-    ],
-  },
-  battle: {
-    tempo: 150,
-    padGain: 0.04,
-    prog: [
-      { root: 33, notes: [45, 48, 52] }, // Am
-      { root: 36, notes: [48, 52, 55] }, // C
-      { root: 38, notes: [50, 53, 57] }, // Dm
-      { root: 28, notes: [52, 56, 59] }, // E
-    ],
-  },
-};
-
 class AudioManager {
   constructor() {
     this.ctx = null;
@@ -47,8 +10,8 @@ class AudioManager {
     this.musicGain = null;
     this.muted = false;
     this._noise = null;
-    this._bgm = null;
-    this._bgmName = null;
+    this._tracks = {}; // file -> { el, src }
+    this._curFile = null;
     this._desired = null;
   }
 
@@ -227,120 +190,65 @@ class AudioManager {
     [440, 349, 262].forEach((f, i) => this._tone({ type: 'sawtooth', freq: f, dur: 0.4, gain: 0.18, when: i * 0.16 }));
   }
 
-  // ---- BGM (procedural lookahead sequencer) --------------------------------
-  playBgm(name) {
-    this._desired = name;
+  // ---- BGM (streamed CC-BY tracks, looped, with crossfade) -----------------
+  // Comfortable real music (Kevin MacLeod, CC-BY 4.0) instead of synthesis.
+  _trackFile(mood) {
+    return mood === 'battle' ? 'bossa.mp3' : 'carefree.mp3'; // menu/prebattle/result -> carefree
+  }
+
+  _getTrack(file) {
+    if (this._tracks[file]) return this._tracks[file];
+    const el = new Audio(`${import.meta.env.BASE_URL}audio/${file}`);
+    el.loop = true;
+    el.preload = 'auto';
+    el.volume = 0;
+    let src = null;
+    try {
+      // Route through the graph so the master mute/volume applies.
+      src = this.ctx.createMediaElementSource(el);
+      src.connect(this.musicGain);
+    } catch (e) {
+      /* fall back to element.volume only */
+    }
+    const t = { el, src, file, _raf: 0 };
+    this._tracks[file] = t;
+    return t;
+  }
+
+  _fade(t, to, dur, done) {
+    if (t._raf) cancelAnimationFrame(t._raf);
+    const from = t.el.volume;
+    const start = performance.now();
+    const step = () => {
+      const k = Math.min(1, (performance.now() - start) / (dur * 1000));
+      t.el.volume = from + (to - from) * k;
+      if (k < 1) t._raf = requestAnimationFrame(step);
+      else if (done) done();
+    };
+    step();
+  }
+
+  playBgm(mood) {
+    this._desired = this._trackFile(mood);
     this._syncBgm();
   }
+
   stopBgm() {
-    if (this._bgm) {
-      this._bgm.stop();
-      this._bgm = null;
-    }
-    this._bgmName = null;
+    const cur = this._curFile && this._tracks[this._curFile];
+    if (cur) this._fade(cur, 0, 0.5, () => cur.el.pause());
+    this._curFile = null;
   }
+
   _syncBgm() {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    if (this._bgmName === this._desired) return;
-    if (this._bgm) {
-      this._bgm.stop();
-      this._bgm = null;
-    }
-    if (this._desired) {
-      this._bgm = this._startSequencer(this._desired);
-      this._bgmName = this._desired;
-    }
-  }
-
-  _m2f(m) {
-    return 440 * Math.pow(2, (m - 69) / 12);
-  }
-
-  _kick(when, gain = 0.9) {
-    this._tone({ type: 'sine', freq: 150, freqEnd: 45, dur: 0.18, gain: 0.5 * gain, attack: 0.002, dest: this.musicGain, when });
-  }
-  _hat(when, gain = 1) {
-    this._noiseBurst({ dur: 0.035, gain: 0.06 * gain, type: 'highpass', freq: 8200, dest: this.musicGain, when });
-  }
-  _tom(when, gain = 1) {
-    this._tone({ type: 'sine', freq: 210, freqEnd: 80, dur: 0.24, gain: 0.3 * gain, attack: 0.003, dest: this.musicGain, when });
-  }
-  _pluck(when, midi, { type = 'triangle', dur = 0.2, gain = 0.12 } = {}) {
-    this._tone({ type, freq: this._m2f(midi), dur, gain, attack: 0.006, dest: this.musicGain, when });
-  }
-  _padChord(when, midis, dur, gain) {
-    if (!this.ctx) return;
-    const t0 = this.ctx.currentTime + when;
-    const filt = this.ctx.createBiquadFilter();
-    filt.type = 'lowpass';
-    filt.frequency.setValueAtTime(460, t0);
-    filt.frequency.linearRampToValueAtTime(1500, t0 + dur * 0.7); // opening filter = rising tension
-    filt.Q.value = 0.6;
-    const g = this.ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(gain, t0 + dur * 0.3);
-    g.gain.setValueAtTime(gain, t0 + dur * 0.65);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    filt.connect(g).connect(this.musicGain);
-    for (const m of midis) {
-      const o = this.ctx.createOscillator();
-      o.type = 'sawtooth';
-      o.frequency.value = this._m2f(m);
-      o.detune.value = (Math.random() - 0.5) * 9;
-      o.connect(filt);
-      o.start(t0);
-      o.stop(t0 + dur + 0.05);
-    }
-  }
-
-  _startSequencer(mood) {
-    const ctx = this.ctx;
-    const cfg = MOODS[mood] || MOODS.menu;
-    const beat = 60 / cfg.tempo;
-    const step = beat / 4; // 16th note
-    const barLen = beat * 4;
-    let i = 0;
-    let arp = 0;
-    let next = ctx.currentTime + 0.1;
-    let stopped = false;
-
-    const tick = () => {
-      if (stopped) return;
-      while (next < ctx.currentTime + 0.2) {
-        const s = i % 16;
-        const bar = Math.floor(i / 16);
-        const chord = cfg.prog[bar % cfg.prog.length];
-        const when = next - ctx.currentTime;
-        if (s === 0) this._padChord(when, chord.notes, barLen * 0.96, cfg.padGain);
-
-        if (mood === 'battle') {
-          if (s % 4 === 0) this._kick(when);
-          if (s % 2 === 1) this._hat(when, 0.8);
-          if (s % 2 === 0) this._pluck(when, chord.root + 12, { type: 'sawtooth', dur: 0.2, gain: 0.14 });
-          this._pluck(when, chord.notes[arp % chord.notes.length] + 12, { type: 'square', dur: 0.12, gain: 0.06 });
-          arp++;
-        } else if (mood === 'prebattle') {
-          if (s % 2 === 0) this._hat(when, 0.45); // ticking tension
-          if (s === 0) this._kick(when, 0.7);
-          if (s === 3) this._kick(when, 0.4); // heartbeat echo
-          if (s === 8) this._tom(when, 0.5);
-          if (s === 0) this._pluck(when, chord.root, { type: 'sawtooth', dur: barLen * 0.55, gain: 0.13 }); // low drone
-          if (s === 6 || s === 12) this._pluck(when, chord.notes[(bar + (s === 12 ? 1 : 0)) % chord.notes.length] + 12, { type: 'triangle', dur: 0.5, gain: 0.06 });
-        } else {
-          if (s === 0 || s === 8) this._kick(when, 0.5);
-          if (s % 4 === 0) this._pluck(when, chord.root, { type: 'triangle', dur: 0.5, gain: 0.13 });
-          if (s % 2 === 0) {
-            this._pluck(when, chord.notes[arp % chord.notes.length] + 12, { type: 'triangle', dur: 0.3, gain: 0.07 });
-            arp++;
-          }
-        }
-        next += step;
-        i++;
-      }
-    };
-    const id = setInterval(tick, 40);
-    tick();
-    return { stop: () => { stopped = true; clearInterval(id); } };
+    if (!this.ctx || this.ctx.state !== 'running' || !this._desired) return;
+    if (this._curFile === this._desired) return;
+    const prev = this._curFile && this._tracks[this._curFile];
+    if (prev) this._fade(prev, 0, 0.8, () => prev.el.pause());
+    const next = this._getTrack(this._desired);
+    this._curFile = this._desired;
+    const p = next.el.play();
+    if (p && p.catch) p.catch(() => {});
+    this._fade(next, 1, 0.8);
   }
 }
 
