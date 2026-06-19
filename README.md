@@ -99,6 +99,15 @@ shreds a glass-cannon speedster — unless that speedster dodges enough to survi
 
 ---
 
+## 🔗 好友對戰 (Friend battle)
+
+No server, no sign-up — just a link. After any battle, hit **好友對戰 🔗** on the results
+screen, type your name, and Spin Clash encodes your current top into a share URL. Send it to a
+friend: they open the link, see your top as the incoming challenger (收到挑戰), and build their
+own to fight back. The whole challenge rides in the link, so it works on any device.
+
+---
+
 ## 🚀 Run it locally
 
 ```bash

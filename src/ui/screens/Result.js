@@ -66,9 +66,9 @@ export function mount(root, ctx) {
       ]),
 
       el('div', { class: 'result-actions' }, [
-        el('button', { class: 'btn btn-ghost', text: '↻ 回組裝', on: { click: () => leave('garage') } }),
-        el('button', { class: 'btn btn-primary', text: '再戰 ⚔', on: { click: () => leave('arena') } }),
         el('button', { class: 'btn btn-friend', text: '好友對戰 🔗', on: { click: openShare } }),
+        el('button', { class: 'btn btn-primary', text: '再戰 ⚔', on: { click: () => leave('arena') } }),
+        el('button', { class: 'btn btn-ghost', text: '↻ 回組裝', on: { click: () => leave('garage') } }),
       ]),
     ]),
   ]);
