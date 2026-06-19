@@ -522,20 +522,6 @@ html, body {
   .result-actions { flex-direction: column; }
 }
 
-/* Rotate suggestion — only during battle on a portrait phone */
-#rotate-hint { display: none; }
-@media (orientation: portrait) and (max-width: 820px) {
-  body[data-screen='battle'] #rotate-hint {
-    display: flex;
-    position: fixed;
-    top: 20%; left: 50%; transform: translate(-50%, -50%);
-    z-index: 65; pointer-events: none;
-    background: rgba(20, 11, 13, 0.82); border: 1px solid var(--border-bright);
-    color: var(--text); font-size: 13px; padding: 8px 16px; border-radius: 24px;
-    animation: hint-pulse 1.8s ease-in-out infinite;
-  }
-}
-
 /* Short landscape (phones held sideways) — tighten vertical spacing */
 @media (max-height: 460px) and (orientation: landscape) {
   .garage-right { max-height: calc(100vh - 16px); padding: 12px 16px; }

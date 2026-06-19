@@ -15,7 +15,7 @@
 ### ▶️ [**Play it here →**](https://lionellau.github.io/spin-clash/)
 
 *(Works on **desktop and mobile** — any WebGL2 browser (Chrome / Edge / Firefox / Safari).
-Tap once to enable sound; on phones, turn sideways for the roomiest view. 📱)*
+Tap once to enable sound. Plays great in portrait on phones. 📱)*
 
 ---
 
